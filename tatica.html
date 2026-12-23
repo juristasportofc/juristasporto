@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métricas - Juristas Porto</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js">         </script>
+    <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --blue: #003366; --black: #0A0A0A; --white: #FFFFFF; --gray: #f5f5f5; }
+body { font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.site-header { background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }
+.header-inner { position: relative; min-height: 200px; }
+.logo-left { text-align: center; padding-top: 20px; }
+.logo-link { display: inline-block; }
+.site-header .logo { width: 220px; height: auto; display: block; margin: 0 auto 15px; background: var(--blue); border-radius: 8px; }
+.club-name { font-size: 1.8rem; margin-bottom: 6px; }
+.tagline { font-size: 0.95rem; max-width: 700px; margin: 0 auto; opacity: 0.9; }
+.social { display: flex; gap: 12px; align-items: center; position: absolute; top: 20px; right: 0; }
+.social a img { width: 40px; height: 40px; display: block; border-radius: 6px; }
+.topbar { background: var(--blue); }
+.topbar-inner { padding: 0 20px; }
+.nav-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 30px; width: 100%; list-style: none; }
+.nav-links a { color: var(--white); text-decoration: none; font-weight: bold; font-size: 1.125rem; padding: 12px 0; display: block; }
+.nav-links a:hover { color: #ffd700; }
+.nav-links a.active { color: #ffd700; }
+.metrics-page { padding: 60px 0; }
+.metrics-page h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
+.chart-container { max-width: 500px; margin: 0 auto 40px; }
+.metrics-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.metrics-table th, .metrics-table td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+.metrics-table th { background: var(--blue); color: var(--white); cursor: pointer; user-select: none; }
+.metrics-table th:hover { background: #002244; }
+.sort-arrow { font-size: 0.7rem; margin-left: 4px; opacity: 0.7; }
+/* Football Pitch */
+.pitch-container { max-width: 1200px; margin: 0 auto; }
+.pitch {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: linear-gradient(180deg, #2d8a4e 0%, #1e6b3a 100%);
+    border: 3px solid #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.pitch-line { position: absolute; left: 5%; right: 5%; height: 2px; background: rgba(255,255,255,0.6); }
+.pitch-center-line { top: 50%; }
+.pitch-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; }
+.pitch-goal { position: absolute; left: 35%; right: 35%; height: 40px; border: 2px solid rgba(255,255,255,0.6); border-bottom: none; }
+.pitch-goal-top { top: 0; border-top: none; border-bottom: 2px solid rgba(255,255,255,0.6); }
+.pitch-goal-bottom { bottom: 0; border-bottom: none; }
+.formation-layout { display: flex; gap: 30px; max-width: 900px; margin: 0 auto; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.pitch-container { flex: 1; min-width: 300px; max-width: 1200px; }
+.formation-selector { min-width: 150px; display: flex; flex-direction: column; gap: 8px; }
+.formation-selector h4 { color: var(--blue); margin-bottom: 10px; text-align: center; }
+.formation-btn { background: var(--blue); color: var(--white); border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+.formation-btn:hover { background: #002244; }
+.formation-btn.active { background: #ffd700; color: var(--black); }
+.pitch-slot {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: var(--blue);
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.pitch-slot:hover { transform: translate(-50%, -50%) scale(1.15); background: #ffd700; }
+.pitch-slot.filled { background: var(--blue); color: var(--white); border-color: #fff; }
+.pitch-slot.empty { background: rgba(255,255,255,0.7); border-style: dashed; }
+.slot-label { font-size: 0.6rem; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+/* Player selector dropdown */
+.player-selector {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 2px solid var(--blue);
+    border-radius: 8px;
+    padding: 15px;
+    z-index: 10000;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: none;
+    min-width: 200px;
+}
+.player-selector h4 { color: var(--blue); margin-bottom: 10px; }
+.player-selector button {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin: 4px 0;
+    background: var(--gray);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.9rem;
+}
+.player-selector button:hover { background: var(--blue); color: var(--white); }
+.player-selector .close-btn { background: #cc3300; color: #fff; margin-top: 10px; text-align: center; }
+.pitch-zone {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    background: rgba(0, 51, 102, 0.85);
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+    z-index: 2;
+}
+.pitch-zone:hover { background: rgba(0, 51, 102, 1); transform: translateX(-50%) scale(1.05); }
+.pitch-zone.active { background: #ffd700; color: var(--black); }
+.pitch-gk { top: 5%; }
+.pitch-def { top: 25%; }
+.pitch-mid { top: 50%; transform: translate(-50%, -50%); }
+.pitch-fwd { top: 75%; transform: translate(-50%, -50%); }
+.pitch-all { bottom: 5%; }
+/* Position circles on pitch */
+.position-circle { position: absolute; width: 56px; height: 56px; border-radius: 50%; background: rgba(0,51,102,0.9); color: #fff; border: 2px solid #fff; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: bold; cursor: pointer; transform: translate(-50%, -50%); z-index: 3; transition: all 0.2s; }
+.position-circle:hover { background: #ffd700; color: var(--black); transform: translate(-50%, -50%) scale(1.15); }
+.position-circle.filled { background: #e05555; }
+.position-circle.selected-src { background: #ffd700; color: var(--black); }
+.position-circle.filled { background: #e05555 !important; }
+
+.metrics-table tr:hover { background: #f5f5f5; }
+.site-footer { background: var(--black); color: var(--white); text-align: center; padding: 30px 0; margin-top: 50px; }
+.footer-social-text { margin-bottom: 10px; font-size: 0.95rem; opacity: 0.8; }
+.footer-social a { color: #ffd700; text-decoration: none; margin: 0 6px; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="logo-left">
+                <a href="index.html" class="logo-link">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
+                </a>
+                <h1 class="club-name">Juristas Porto</h1>
+                <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
+            </div>
+            <div class="social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <img src="static/images/instagram-icon.png" alt="Instagram">
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener" aria-label="Facebook">
+                    <img src="static/images/facebook-icon.png" alt="Facebook">
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="nav-links">
+                <a href="index.html">Página Principal</a>
+                <a href="index.html#sobre">Sobre o Clube</a>
+                <a href="index.html#equipa">Equipa</a>
+                <a href="index.html#calendario">Calendário de Jogos</a>
+                <a href="metricas.html">Métricas</a>
+                <a href="tatica.html" class="active">Tática</a>
+                <a href="galeria.html">Galeria</a>
+                <a href="contacto.html">Contacto</a>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <section class="metrics-page">
+            <div class="container">
+
+                <h3 style="text-align:center; color: var(--blue); margin: 40px 0 20px;">Campo de Jogo - Selecione uma formação</h3>
+                <div class="draw-toolbar" style="text-align:center; margin-bottom: 10px;">
+                    <label style="font-size:0.85rem; color:var(--blue); margin-right:8px;">Desenhar:</label>
+                    <button id="draw-toggle" style="padding:6px 12px; background:#eee; border:1px solid #ccc; border-radius:4px; cursor:pointer; font-weight:bold;">Ativar desenho</button>
+                    <select id="draw-color" style="padding:4px; border:1px solid #ccc; border-radius:4px; margin-left:8px;">
+                        <option value="#ffd700">Amarelo</option>
+                        <option value="#003366">Azul escuro</option>
+                        <option value="#e05555">Vermelho claro</option>
+                        <option value="#ffffff">Branco</option>
+                        <option value="#000000">Preto</option>
+                    </select>
+                    <select id="draw-width" style="padding:4px; border:1px solid #ccc; border-radius:4px; margin-left:8px;">
+                        <option value="3">Fino</option>
+                        <option value="5" selected>Médio</option>
+                        <option value="8">Grosso</option>
+                    </select>
+                    <button id="draw-clear" style="padding:6px 12px; background:#cc3300; color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:bold; margin-left:8px;">Limpar desenho</button>
+                </div>
+                <div class="formation-layout">
+                    <div class="pitch-container">
+                        <div class="pitch" id="pitch">
+                            <div class="pitch-line pitch-center-line"></div>
+                            <div class="pitch-circle"></div>
+                            <div class="pitch-goal pitch-goal-top"></div>
+                            <div class="pitch-goal pitch-goal-bottom"></div>
+                            <canvas id="drawCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;cursor:crosshair;z-index:3;"></canvas>
+                        </div>
+                    </div>
+                    <div class="formation-selector">
+                        <h4>Formações</h4>
+                        <button type="button" class="formation-btn active" data-formation="4-3-3" onclick="setFormation('4-3-3')">4-3-3</button>
+                        <button type="button" class="formation-btn" data-formation="4-4-2" onclick="setFormation('4-4-2')">4-4-2</button>
+                        <button type="button" class="formation-btn" data-formation="3-4-3" onclick="setFormation('3-4-3')">3-4-3</button>
+                        <button type="button" class="formation-btn" data-formation="4-3-2-1" onclick="setFormation('4-3-2-1')">4-3-2-1</button>
+                        <button type="button" class="formation-btn" data-formation="3-5-2" onclick="setFormation('3-5-2')">3-5-2</button>
+                        <button type="button" class="formation-btn" data-formation="4-2-3-1" onclick="setFormation('4-2-3-1')">4-2-3-1</button>
+
+                    </div>
+                </div>
+                <p id="pitch-filter-info" style="text-align:center; margin-top:15px; color:#666; font-size:0.95rem;">Clique numa posição no campo para filtrar a tabela acima. Ou selecione uma formação para ver as posições.</p>
+            </div>
+        </section>
+<div style="display:none;"><table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Nome <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(1)">Posição <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(2)">Ano de Entrada <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(3)">Nº de Jogador <span class="sort-arrow">▲▼</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>António Quintas</td><td>Defesa</td><td>2012</td><td>92</td></tr><tr><td>Cândido Lopes</td><td>Defesa</td><td>2026</td><td>34</td></tr><tr><td>Carlos Moreira</td><td>Defesa</td><td>2021</td><td>31</td></tr><tr><td>Carlos Neves</td><td>Guarda-Redes</td><td>2020</td><td>99</td></tr><tr><td>Carlos Rocha</td><td>Médio</td><td>2013</td><td>13</td></tr><tr><td>David Ferreira</td><td>Defesa</td><td>2017</td><td>2</td></tr><tr><td>Diogo Costa</td><td>Defesa</td><td>2006</td><td>5</td></tr><tr><td>Diogo Gandra</td><td>Médio</td><td>2025</td><td>20</td></tr><tr><td>Diogo Mota</td><td>Defesa</td><td>2019</td><td>4</td></tr><tr><td>Diogo Pinheiro</td><td>Médio</td><td>2026</td><td>49</td></tr><tr><td>Duarte Valongueiro</td><td>Avançado</td><td>2026</td><td>88</td></tr><tr><td>Fábio Correia</td><td>Médio</td><td>2026</td><td>42</td></tr><tr><td>Fernando Dias</td><td>Médio</td><td>2018</td><td>45</td></tr><tr><td>Filipe Ferreira</td><td>Médio</td><td>2017</td><td>17</td></tr><tr><td>Francisco Dias</td><td>Avançado</td><td>2026</td><td>80</td></tr><tr><td>Gabriel Ferreira</td><td>Defesa</td><td>2026</td><td>98</td></tr><tr><td>Guilherme Figueiredo</td><td>Defesa</td><td>2023</td><td>35</td></tr><tr><td>João Martins Costa</td><td>Defesa</td><td>2017</td><td>23</td></tr><tr><td>João Pereira</td><td>Médio</td><td>2019</td><td>nd</td></tr><tr><td>José Xavier</td><td>Defesa</td><td>1991</td><td>7</td></tr><tr><td>Júlio Costinha</td><td>Avançado</td><td>2019</td><td>9</td></tr><tr><td>Luís Martins</td><td>Defesa</td><td>2018</td><td>28</td></tr><tr><td>Mário Ferreira</td><td>Médio</td><td>2019</td><td>11</td></tr><tr><td>Martim Gonçalves</td><td>Guarda-Redes</td><td>2026</td><td>90</td></tr><tr><td>Nuno Nata</td><td>Defesa</td><td>2001</td><td>8</td></tr><tr><td>Pedro Madureira</td><td>Avançado</td><td>2026</td><td>27</td></tr><tr><td>Pedro Mata</td><td>Avançado</td><td>2019</td><td>12</td></tr><tr><td>Rui Darlindo</td><td>Defesa</td><td>2017</td><td>22</td></tr><tr><td>Rui Fernandes</td><td>Avançado</td><td>2023</td><td>30</td></tr><tr><td>Rui Monteiro</td><td>Defesa</td><td>2026</td><td>86</td></tr><tr><td>Sérgio Cunha</td><td>Defesa</td><td>2017</td><td>6</td></tr><tr><td>Tiago Teixeira</td><td>Defesa</td><td>2017</td><td>10</td></tr><tr><td>Tomás Roll</td><td>Médio</td><td>2026</td><td>16</td></tr><tr><td>Tomás Silva</td><td>Defesa</td><td>2026</td><td>85</td></tr>
+                    </tbody>
+                </table></div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
+            <p class="footer-social-text">Siga-nos:</p>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener">Instagram</a>
+                <span>|</span>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener">Facebook</a>
+            </div>
+            <div style="margin-top:15px;">
+                <img src="logo_cn.jpg" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+                <img src="logo_ngb.png" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+            </div>
+            <div style="margin-top:15px;">
+                <img src="logo_ngb.png" alt="Patrocinador" style="max-height:50px; opacity:0.8;"> <img src="logo_cn.jpg" alt="Patrocinador" style="max-height:50px; opacity:0.8;">
+            </div>
+        </div>
+    </footer>
+
+
+
+    <script>
+        var sortDir = {};
+        function sortTable(col) {
+            var table = document.querySelector('.metrics-table');
+            var tbody = table.querySelector('tbody');
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+            var asc = !sortDir[col];
+            sortDir[col] = asc;
+            rows.sort(function (a, b) {
+                var aVal = a.cells[col].textContent.trim();
+                var bVal = b.cells[col].textContent.trim();
+                if (col === 2 || col === 3) {
+                    var aNum = parseInt(aVal) || 0;
+                    var bNum = parseInt(bVal) || 0;
+                    return asc ? aNum - bNum : bNum - aNum;
+                }
+                return asc ? aVal.localeCompare(bVal, 'pt') : bVal.localeCompare(aVal, 'pt');
+            });
+            rows.forEach(function (r) { tbody.appendChild(r); });
+        }
+
+        var posType = function(i,formation){
+            if(i===0) return 'Guarda-Redes';
+            if(formation==='4-3-3'){ if(i<=3) return 'Defesa'; if(i<=6) return 'Médio'; return 'Avançado'; }
+            if(formation==='4-4-2'){ if(i<=4) return 'Defesa'; if(i<=8) return 'Médio'; return 'Avançado'; }
+            if(formation==='3-4-3'){ if(i<=3) return 'Defesa'; if(i<=7) return 'Médio'; return 'Avançado'; }
+            if(formation==='4-3-2-1'){ if(i<=4) return 'Defesa'; if(i<=7) return 'Médio'; if(i<=9) return 'Médio'; return 'Avançado'; }
+            if(formation==='3-5-2'){ if(i<=3) return 'Defesa'; if(i<=8) return 'Médio'; return 'Avançado'; }
+            if(formation==='4-2-3-1'){ if(i<=4) return 'Defesa'; if(i<=6) return 'Médio'; if(i<=9) return 'Médio'; return 'Avançado'; }
+            return 'Médio';
+        };
+        var formations = {
+            '4-3-3': [{x:50,y:8},{x:15,y:25},{x:35,y:25},{x:65,y:25},{x:85,y:25},{x:25,y:50},{x:50,y:50},{x:75,y:50},{x:20,y:75},{x:50,y:75},{x:80,y:75}],
+            '4-4-2': [{x:50,y:8},{x:15,y:25},{x:38,y:25},{x:62,y:25},{x:85,y:25},{x:20,y:50},{x:40,y:50},{x:60,y:50},{x:80,y:50},{x:35,y:75},{x:65,y:75}],
+            '3-4-3': [{x:50,y:8},{x:25,y:25},{x:50,y:25},{x:75,y:25},{x:15,y:50},{x:38,y:50},{x:62,y:50},{x:85,y:50},{x:20,y:75},{x:50,y:75},{x:80,y:75}],
+            '4-3-2-1': [{x:50,y:8},{x:15,y:25},{x:38,y:25},{x:62,y:25},{x:85,y:25},{x:30,y:45},{x:50,y:45},{x:70,y:45},{x:35,y:65},{x:65,y:65},{x:50,y:80}],
+            '3-5-2': [{x:50,y:8},{x:25,y:25},{x:50,y:25},{x:75,y:25},{x:10,y:50},{x:30,y:50},{x:50,y:50},{x:70,y:50},{x:90,y:50},{x:35,y:75},{x:65,y:75}],
+            '4-2-3-1': [{x:50,y:8},{x:15,y:25},{x:38,y:25},{x:62,y:25},{x:85,y:25},{x:35,y:45},{x:65,y:45},{x:20,y:65},{x:50,y:65},{x:80,y:65},{x:50,y:80}]
+        };
+        function setFormation(name) {
+            document.querySelectorAll('.formation-btn').forEach(function(b){b.classList.remove('active');});
+            var btn = document.querySelector('.formation-btn[data-formation="'+name+'"]');
+            if(btn) btn.classList.add('active');
+            var pitch = document.getElementById('pitch');
+            pitch.querySelectorAll('.position-circle').forEach(function(c){c.remove();});
+            (formations[name]||[]).forEach(function(pos,i){
+                var c = document.createElement('div');
+                c.className='position-circle';
+                c.style.left=pos.x+'%';
+                c.style.top=pos.y+'%';
+                c.textContent=(i+1);
+                c.dataset.posType=posType(i,name);
+                c.onclick=function(e){e.stopPropagation(); selectPlayer(c);};
+                pitch.appendChild(c);
+            });
+            var info = document.getElementById('pitch-filter-info');
+            if(info) info.textContent = name + ' selecionada.';
+        }
+
+        function selectPlayer(circle) {
+            var existing = circle.querySelector('.player-select');
+            if(existing){existing.remove();return;}
+            document.querySelectorAll('.player-select').forEach(function(s){s.remove();});
+            var prevText = circle.textContent;
+            circle.textContent='';
+            var pt = circle.dataset.posType;
+            var sel = document.createElement('select');
+            sel.className='player-select';
+            sel.innerHTML='<option value="">-- Jogador --</option>';
+            document.querySelectorAll('.metrics-table tbody tr').forEach(function(row){
+                var name=row.cells[0].textContent.trim();
+                var num=row.cells[3].textContent.trim();
+                var rowPos=row.cells[1].textContent.trim();
+                if(rowPos!==pt) return;
+                var opt=document.createElement('option');
+                opt.value=name; opt.textContent=name+' (#'+num+')';
+                sel.appendChild(opt);
+            });
+            sel.onchange=function(e){
+                e.stopPropagation();
+                if(sel.value){circle.textContent=sel.value.split(' ').pop().substring(0,10); circle.classList.add('filled');}
+                else { circle.textContent=prevText; }
+                sel.remove();
+            };
+            sel.onblur=function(){ if(!sel.value){ circle.textContent=prevText; } sel.remove(); };
+            sel.onclick=function(e){e.stopPropagation();};
+            circle.appendChild(sel);
+        }
+        var showingAll = false;
+        var selectedSource = null;
+        function limitTable() {
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            if (showingAll) {
+                rows.forEach(function(r){ r.style.display=''; });
+                document.getElementById('ver-mais-btn').textContent='Mostrar menos';
+            } else {
+                var count=0;
+                rows.forEach(function(r){
+                    if(count<10){ r.style.display=''; count++; }
+                    else { r.style.display='none'; }
+                });
+                document.getElementById('ver-mais-btn').textContent='Ver mais jogadores';
+            }
+        }
+        function toggleVerMais() {
+            showingAll=!showingAll;
+            limitTable();
+        }
+        function filterPosition(pos) {
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            var zones = document.querySelectorAll('.pitch-zone');
+            zones.forEach(function (z) { z.classList.remove('active'); });
+            if (typeof event !== 'undefined' && event && event.target && event.target.classList) {
+                try { event.target.classList.add('active'); } catch(e) {}
+            }
+            rows.forEach(function (row) {
+                var cellPos = row.cells[1].textContent.trim();
+                if (pos === 'all' || cellPos === pos) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            var info = document.getElementById('pitch-filter-info');
+            if (pos === 'all') {
+                info.textContent = 'Mostrando todos os ' + rows.length + ' jogadores.';
+            } else {
+                var count = document.querySelectorAll('.metrics-table tbody tr:not([style*="display: none"])').length;
+                info.textContent = 'Mostrando ' + count + ' ' + pos + '(s). Clique em "Todos" para ver todos.';
+            }
+        }
+            setFormation('4-3-3');
+
+        /* Freehand drawing on pitch */
+        var canvas = document.getElementById('drawCanvas');
+        var ctx = canvas.getContext('2d');
+        var drawToggle = document.getElementById('draw-toggle');
+        var drawColor = document.getElementById('draw-color');
+        var drawWidth = document.getElementById('draw-width');
+        var drawClear = document.getElementById('draw-clear');
+        var isDrawing = false;
+        var drawingEnabled = false;
+
+        function resizeCanvas(){
+            var rect = document.getElementById('pitch').getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        drawToggle.onclick=function(){
+            drawingEnabled = !drawingEnabled;
+            if(drawingEnabled){
+                drawToggle.textContent = 'Desativar desenho';
+                drawToggle.style.background = '#cc3300';
+                drawToggle.style.color = '#fff';
+                canvas.style.pointerEvents = 'auto';
+            } else {
+                drawToggle.textContent = 'Ativar desenho';
+                drawToggle.style.background = '#eee';
+                drawToggle.style.color = '#000';
+                canvas.style.pointerEvents = 'none';
+            }
+        };
+
+        drawClear.onclick=function(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+        };
+
+        canvas.onmousedown=function(e){
+            if(!drawingEnabled) return;
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(e.offsetX, e.offsetY);
+        };
+        canvas.onmousemove=function(e){
+            if(!isDrawing || !drawingEnabled) return;
+            ctx.lineTo(e.offsetX, e.offsetY);
+            ctx.strokeStyle = drawColor.value;
+            ctx.lineWidth = parseInt(drawWidth.value);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+        };
+        canvas.onmouseup=function(){ isDrawing = false; };
+        canvas.onmouseout=function(){ isDrawing = false; };
+
+    </script>
+</body>
+</html>

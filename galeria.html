@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juristas Porto</title>
+    <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --blue: #003366; --black: #0A0A0A; --white: #FFFFFF; --gray: #f5f5f5; }
+html { scroll-behavior: smooth; }
+body { font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+/* Header */
+.site-header { background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }
+.header-inner { position: relative; min-height: 200px; }
+.logo-left { text-align: center; padding-top: 20px; }
+.logo-link { display: inline-block; }
+.site-header .logo { width: 220px; height: auto; display: block; margin: 0 auto 15px; background: var(--blue); border-radius: 8px; transition: transform 0.2s; }
+.logo-link:hover .logo { transform: scale(1.05); }
+.club-name { font-size: 1.8rem; margin-bottom: 6px; }
+.tagline { font-size: 0.95rem; max-width: 700px; margin: 0 auto; opacity: 0.9; }
+.social { display: flex; gap: 12px; align-items: center; position: absolute; top: 20px; right: 0; }
+.social a img { width: 40px; height: 40px; display: block; border-radius: 6px; transition: opacity 0.2s; }
+.social a:hover img { opacity: 0.8; }
+/* Topbar / Navigation */
+.topbar { background: var(--blue); }
+.topbar-inner { padding: 0 20px; }
+.nav-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 30px; width: 100%; list-style: none; }
+.nav-links a { color: var(--white); text-decoration: none; font-weight: bold; font-size: 1.125rem; padding: 12px 0; display: block; transition: color 0.2s; }
+.nav-links a:hover { color: #ffd700; }
+/* Background / Hero */
+.background { background: linear-gradient(rgba(10,10,10,0.75), rgba(10,10,10,0.75)), url("static/images/background.jpeg") center/cover no-repeat; color: var(--white); text-align: center; padding: 220px 0; }
+.background .container { transform: translateY(150px); }
+.background h2 { font-size: 3.5rem; margin-bottom: 10px; }
+/* About */
+.about { padding: 60px 0; background: var(--gray); }
+.about h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.about-text p { margin-bottom: 15px; font-size: 1rem; color: #333; }
+.about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat { background: var(--blue); color: var(--white); padding: 20px; border-radius: 8px; text-align: center; }
+.stat-number { display: block; font-size: 2rem; font-weight: bold; }
+.stat-label { font-size: 0.9rem; opacity: 0.9; }
+
+/* Metrics */
+.metrics { padding: 60px 0; }
+.metrics h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; }
+.metric-card {
+    background: linear-gradient(135deg, var(--blue), #004080);
+    color: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 51, 102, 0.3);
+    transition: transform 0.2s;
+}
+.metric-card:hover { transform: translateY(-5px); }
+.metric-value { display: block; font-size: 2rem; font-weight: bold; margin-bottom: 8px; }
+.metric-label { font-size: 0.85rem; opacity: 0.9; }
+/* Players */
+.players { padding: 50px 0; text-align: center; }
+.players h2 { margin-bottom: 30px; color: var(--blue); font-size: 2rem; }
+.player-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.player-card { background: var(--black); color: var(--white); padding: 25px; border-radius: 8px; transition: transform 0.2s, box-shadow 0.2s; display: flex; flex-direction: column; justify-content: flex-end; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.player-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+.player-card .number { font-size: 2rem; font-weight: bold; color: var(--white); display: block; margin-bottom: 4px; text-shadow: 0 1px 3px rgba(0,0,0,0.6); }
+.player-card .name { font-size: 1.25rem; font-weight: bold; color: var(--white); margin-top: 8px; display: block; text-shadow: 0 1px 3px rgba(0,0,0,0.8); }
+.player-card .joined { font-size: 0.85rem; opacity: 0.9; display: block; margin-top: 4px; }
+.player-card .number-white { font-size: 0.85rem; opacity: 0.8; display: block; margin-top: 4px; color: var(--white); }
+/* Matches */
+.matches { padding: 50px 0; text-align: center; background: var(--gray); }
+.matches h2 { margin-bottom: 30px; color: var(--blue); font-size: 2rem; }
+.match-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+.match-card { background: var(--white); border: 2px solid var(--blue); border-radius: 8px; padding: 20px; transition: background 0.2s; }
+.match-card:hover { background: #f0f4f8; }
+.match-date { margin-bottom: 10px; }
+.match-day { display: block; font-size: 1.5rem; font-weight: bold; color: var(--blue); }
+.match-time { font-size: 0.95rem; color: #666; }
+.match-teams { font-size: 1.1rem; font-weight: bold; }
+.match-venue { display: block; font-size: 0.85rem; font-weight: normal; color: #666; margin-top: 4px; }
+/* Tabs */
+.tab-bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+.tab-btn { background: var(--blue); color: var(--white); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+.tab-btn:hover { background: #002244; }
+.tab-btn.active { background: #ffd700; color: var(--black); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+/* Galeria */
+.galeria { padding: 60px 0; background: var(--gray); }
+.galeria h2 { text-align: center; margin-bottom: 30px; color: var(--blue); font-size: 2rem; }
+.gallery-tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; flex-wrap: wrap; }
+.gallery-tab { background: var(--blue); color: var(--white); border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+.gallery-tab:hover { background: #002244; }
+.gallery-tab.active { background: #ffd700; color: var(--black); }
+.photo-grid, .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.photo-item { background: var(--black); border-radius: 8px; overflow: hidden; aspect-ratio: 1; position: relative; }
+.photo-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.2s; }
+.photo-item:hover img { transform: scale(1.05); }
+.photo-caption { text-align: center; margin-top: 8px; font-size: 0.9rem; color: #333; }
+.video-item { background: var(--black); border-radius: 8px; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; color: var(--white); font-size: 1.1rem; }
+.video-placeholder { text-align: center; }
+.video-note { text-align: center; margin-top: 20px; color: #666; font-size: 0.95rem; }
+/* Lightbox */
+.lightbox { display: none; position: fixed; z-index: 9999; padding-top: 60px; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); justify-content: center; align-items: center; }
+.lightbox-content { max-width: 90%; max-height: 80vh; object-fit: contain; border-radius: 6px; box-shadow: 0 0 30px rgba(0,0,0,0.8); }
+.lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; z-index: 10001; }
+.lightbox-close:hover { color: #ffd700; }
+.lightbox-caption { display: none; color: #fff; text-align: center; padding: 15px 0; font-size: 1rem; }
+.toggle-btn {
+    background: var(--blue);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+}
+
+.toggle-btn:hover {
+    background: #002244;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 51, 102, 0.4);
+}
+
+.toggle-btn:active {
+    transform: translateY(0);
+}
+
+.toggle-wrapper {
+    text-align: center;
+    margin: 25px 0;
+    grid-column: 1 / -1;
+}
+
+/* Footer */
+.site-footer { background: var(--black); color: var(--white); text-align: center; padding: 30px 0; margin-top: 50px; }
+.footer-social-text { margin-bottom: 10px; font-size: 0.95rem; opacity: 0.8; }
+.footer-social a { color: #ffd700; text-decoration: none; margin: 0 6px; }
+.footer-social a:hover { text-decoration: underline; }
+/* Hidden */
+.hidden { display: none !important; }
+/* Responsive */
+@media (max-width: 768px) {
+  .header-inner { min-height: auto; padding: 20px 0; }
+  .social { position: static; justify-content: center; margin-top: 15px; }
+  .nav-links { justify-content: center; gap: 30px; }
+  .about-grid { grid-template-columns: 1fr; }
+  .background h2 { font-size: 2.5rem; }
+  .about h2, .players h2, .matches h2 { font-size: 1.75rem; }
+  .gallery-tabs { gap: 6px; }
+  .gallery-tab { padding: 8px 14px; font-size: 0.9rem; }
+}
+@media (max-width: 480px) {
+  .logo { width: 160px; }
+  .social a img { width: 32px; height: 32px; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+        <div class="container header-inner">
+            <div class="logo-left">
+                <a href="#" class="logo-link">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
+                </a>
+                <h1 class="club-name">Juristas Porto</h1>
+                <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
+            </div>
+            <div class="social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <img src="static/images/instagram-icon.png" alt="Instagram">
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener" aria-label="Facebook">
+                    <img src="static/images/facebook-icon.png" alt="Facebook">
+                </a>
+            </div>
+        </div>
+    </header>
+<div class="topbar">
+        <div class="container topbar-inner">
+            <div class="nav-links">
+                <a href="index.html">Página Principal</a>
+                <a href="index.html#sobre">Sobre o Clube</a>
+                <a href="index.html#equipa">Equipa</a>
+                <a href="index.html#calendario">Calendário de Jogos</a>
+                <a href="metricas.html">Métricas</a>
+                <a href="tatica.html">Tática</a>
+                <a href="galeria.html" class="active">Galeria</a>
+                <a href="contacto.html">Contacto</a>
+            </div>
+        </div>
+    </div>
+
+    
+    <main>
+<section class="galeria" id="galeria">
+            <div class="container">
+                <h2>Galeria</h2>
+                <div class="gallery-tabs">
+                    <button type="button" class="gallery-tab active" data-gallery="fotos">Fotos</button>
+                    <button type="button" class="gallery-tab" data-gallery="videos">Vídeos</button>
+                </div>
+                <div class="gallery-content active" id="gallery-fotos">
+                    <div class="photo-grid" id="photo-grid-fotos">
+                        <div class="photo-item"><img src="galeria/0e1cd493-58bd-4e82-94f7-adf4ca61bc32.jpg" alt="0e1cd493-58bd-4e82-94f7-adf4ca61bc32.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">0e1cd493-58bd-4e82-94f7-adf4ca61bc32.jpg</p></div><div class="photo-item"><img src="galeria/1114c09e-f28c-4bbb-9053-4b40c236c686.jpg" alt="1114c09e-f28c-4bbb-9053-4b40c236c686.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">1114c09e-f28c-4bbb-9053-4b40c236c686.jpg</p></div><div class="photo-item"><img src="galeria/1e230133-b048-4d99-a3ee-a8361755433d.jpg" alt="1e230133-b048-4d99-a3ee-a8361755433d.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">1e230133-b048-4d99-a3ee-a8361755433d.jpg</p></div><div class="photo-item"><img src="galeria/2647d488-823c-4659-83d9-01ba36c76ba6.jpg" alt="2647d488-823c-4659-83d9-01ba36c76ba6.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">2647d488-823c-4659-83d9-01ba36c76ba6.jpg</p></div><div class="photo-item"><img src="galeria/32885e7a-91fd-4c25-ab97-341c04fcea97.jpg" alt="32885e7a-91fd-4c25-ab97-341c04fcea97.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">32885e7a-91fd-4c25-ab97-341c04fcea97.jpg</p></div><div class="photo-item"><img src="galeria/9466538d-e6e7-4507-9b3f-21ac7b63da9f.jpg" alt="9466538d-e6e7-4507-9b3f-21ac7b63da9f.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">9466538d-e6e7-4507-9b3f-21ac7b63da9f.jpg</p></div><div class="photo-item"><img src="galeria/ba4ea000-3e9c-4546-84c9-e3d323b4fb98.jpg" alt="ba4ea000-3e9c-4546-84c9-e3d323b4fb98.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">ba4ea000-3e9c-4546-84c9-e3d323b4fb98.jpg</p></div><div class="photo-item"><img src="galeria/d51170b0-7d89-4ccf-ba9b-7162e5d2fbac.jpg" alt="d51170b0-7d89-4ccf-ba9b-7162e5d2fbac.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">d51170b0-7d89-4ccf-ba9b-7162e5d2fbac.jpg</p></div>
+                        <div class="photo-item hidden"><img src="galeria/fef52265-1b35-44bf-879b-b2f5895538bf.jpg" alt="fef52265-1b35-44bf-879b-b2f5895538bf.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">fef52265-1b35-44bf-879b-b2f5895538bf.jpg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-11.36.50-(1).jpeg" alt="whatsapp-image-2026-12-22-at-11.36.50-(1).jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-11.36.50-(1).jpeg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-11.38.46.jpeg" alt="whatsapp-image-2026-12-22-at-11.38.46.jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-11.38.46.jpeg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-15.02.09-(1).jpeg" alt="whatsapp-image-2026-12-22-at-15.02.09-(1).jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-15.02.09-(1).jpeg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-15.02.09.jpeg" alt="whatsapp-image-2026-12-22-at-15.02.09.jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-15.02.09.jpeg</p></div>
+                    </div>
+                    <div class="toggle-wrapper"><button type='button' id='toggle-photos' class='toggle-btn'>Ver mais fotos</button></div>
+                </div>
+                <div class="gallery-content hidden" id="gallery-videos">
+                    <div class="video-grid">
+                        <div class="video-item"><p class="video-placeholder">🎥 Vídeo da equipa em breve</p></div>
+                        <div class="video-item"><p class="video-placeholder">🎥 Momentos de jogo em breve</p></div>
+                        <div class="video-item"><p class="video-placeholder">🎥 Treinos em breve</p></div>
+                    </div>
+                    <p class="video-note">Subscreva o nosso canal para acompanhar os vídeos da equipa.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+<footer class="site-footer">
+        <div class="container">
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
+            <p class="footer-social-text">Siga-nos:</p>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener">Instagram</a>
+                <span>|</span>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener">Facebook</a>
+            </div>
+            <div style="margin-top:15px;">
+                <img src="logo_cn.jpg" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+                <img src="logo_ngb.png" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+            </div>
+
+        </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close" id="lightbox-close">&times;</span>
+        <img class="lightbox-content" id="lightbox-img">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
+    <script>
+        var galleryTabs = document.querySelectorAll('.gallery-tab');
+        var galleryContents = document.querySelectorAll('.gallery-content');
+        galleryTabs.forEach(function (b) {
+            b.addEventListener('click', function () {
+                var tab = b.getAttribute('data-gallery');
+                galleryTabs.forEach(function (x) { x.classList.remove('active'); });
+                galleryContents.forEach(function (c) { c.classList.remove('active'); c.classList.add('hidden'); });
+                b.classList.add('active');
+                var content = document.getElementById('gallery-' + tab);
+                content.classList.remove('hidden'); content.classList.add('active');
+            });
+        });
+
+        var btnPhotos = document.getElementById('toggle-photos');
+        var hiddenPhotos = document.querySelectorAll('#photo-grid-fotos .photo-item.hidden');
+        if (btnPhotos && hiddenPhotos.length) {
+            btnPhotos.addEventListener('click', function () {
+                var showing = !hiddenPhotos[0].classList.contains('hidden');
+                hiddenPhotos.forEach(function (card) { card.classList.toggle('hidden'); });
+                btnPhotos.textContent = showing ? 'Ver mais fotos' : 'Ver menos fotos';
+            });
+        }
+
+        var lightbox = document.getElementById('lightbox');
+        var lightboxImg = document.getElementById('lightbox-img');
+        var lightboxClose = document.getElementById('lightbox-close');
+        function openLightbox(img) {
+            lightboxImg.src = img.src;
+            lightbox.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+        lightboxClose.addEventListener('click', function () {
+            lightbox.style.display = 'none'; document.body.style.overflow = '';
+        });
+        lightbox.addEventListener('click', function (e) {
+            if (e.target === lightbox) {
+                lightbox.style.display = 'none'; document.body.style.overflow = '';
+            }
+        });
+    </script>
+
+</body>
+</html>

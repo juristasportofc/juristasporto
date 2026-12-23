@@ -30,12 +30,26 @@ for row in rows[header_idx+1:]:
     name = data.get("Nome") or ""
     if not name: continue
     pname = norm(str(name))
+    # Get position - try multiple key variations
+    pos = data.get("Posição") or data.get("Posicao") or data.get("Posição") or ""
+    if not pos:
+        # Try to find by partial match
+        for k, v in data.items():
+            if k and "posi" in str(k).lower():
+                pos = v
+                break
+    # Also try last column
+    if not pos:
+        vals = [v for v in row if v is not None]
+        if vals:
+            pos = vals[-1]
     players.append({
         "name": str(name).strip(),
         "joined": data.get("Ano de entrada na equipa"),
         "nb": data.get("N.º - equipamento preto e azul"),
         "nw": data.get("N.º - equipamento branco listado"),
         "photo": photo_lookup.get(pname),
+        "position": str(pos).strip() if pos else "—",
     })
 
 # --- Matches ---
@@ -79,6 +93,12 @@ if os.path.isdir(galeria_dir):
         ext = os.path.splitext(f)[1].lower()
         if ext in (".jpg",".jpeg",".png",".gif",".webp"):
             gallery_files.append(f)
+
+# --- Count positions ---
+from collections import Counter
+position_counts = Counter(p["position"] for p in players)
+pos_labels = list(position_counts.keys())
+pos_values = list(position_counts.values())
 
 # ---------- Build HTML ----------
 def esc(s):
@@ -138,10 +158,31 @@ for f in gallery_files[:8]:
 for f in gallery_files[8:]:
     photo_items_rest += f"""<div class="photo-item hidden"><img src="galeria/{esc(f)}" alt="{esc(f)}" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">{esc(f)}</p></div>"""
 
-toggle_players_btn = f"<button type='button' id='toggle-players' class='btn' style='margin:20px auto;display:block;'>Ver mais jogadores</button>" if len(players)>8 else ""
-toggle_matches_2026_btn = f"<button type='button' id='toggle-matches-2026' class='btn' style='margin:20px auto;display:block;'>Ver mais jogos</button>" if len(matches_2026)>8 else ""
-toggle_matches_2027_btn = f"<button type='button' id='toggle-matches-2027' class='btn' style='margin:20px auto;display:block;'>Ver mais jogos</button>" if len(matches_2027)>8 else ""
-toggle_photos_btn = f"<button type='button' id='toggle-photos' class='btn' style='margin:20px auto;display:block;'>Ver mais fotos</button>" if len(gallery_files)>8 else ""
+toggle_players_btn = "<button type='button' id='toggle-players' class='toggle-btn'>Ver mais jogadores</button>" if len(players)>8 else ""
+toggle_matches_2026_btn = "<button type='button' id='toggle-matches-2026' class='toggle-btn'>Ver mais jogos</button>" if len(matches_2026)>8 else ""
+toggle_matches_2027_btn = "<button type='button' id='toggle-matches-2027' class='toggle-btn'>Ver mais jogos</button>" if len(matches_2027)>8 else ""
+toggle_photos_btn = "<button type='button' id='toggle-photos' class='toggle-btn'>Ver mais fotos</button>" if len(gallery_files)>8 else ""
+
+# --- Computed Metrics ---
+TOTAL_PLAYERS = len(players)
+TOTAL_MATCHES = len(matches)
+MATCHES_2026_COUNT = len(matches_2026)
+MATCHES_2027_COUNT = len(matches_2027)
+HOME_MATCHES = sum(1 for m in matches if m["venue"] == "Casa")
+AWAY_MATCHES = sum(1 for m in matches if m["venue"] == "Fora")
+SENIOR_PLAYER = min(players, key=lambda p: p["joined"]) if players else None
+NEWEST_PLAYERS = [p for p in players if p["joined"] and int(p["joined"]) >= 2026]
+PHOTOS_COUNT = len(gallery_files)
+
+# --- About Stats (2 per row, 2 rows visible, rest hidden) ---
+about_stats_first4 = f"""<div class="stat"><span class="stat-number">25+</span><span class="stat-label">anos de história</span></div>
+<div class="stat"><span class="stat-number">4</span><span class="stat-label">presenças em eventos internacionais</span></div>
+<div class="stat"><span class="stat-number">{TOTAL_PLAYERS}</span><span class="stat-label">Jogadores no plantel</span></div>
+<div class="stat"><span class="stat-number">{TOTAL_MATCHES}</span><span class="stat-label">Jogos na temporada</span></div>"""
+about_stats_rest = f"""<div class="stat hidden"><span class="stat-number">{HOME_MATCHES}</span><span class="stat-label">Jogos em casa</span></div>
+<div class="stat hidden"><span class="stat-number">{AWAY_MATCHES}</span><span class="stat-label">Jogos fora</span></div>
+<div class="stat hidden"><span class="stat-number">{len(NEWEST_PLAYERS)}</span><span class="stat-label">Novos jogadores em 2026</span></div>"""
+about_toggle_btn = "<button type='button' id='toggle-stats' class='toggle-btn' style='margin:15px auto 0;display:block;'>Ver mais informação</button>" if (HOME_MATCHES + AWAY_MATCHES + len(NEWEST_PLAYERS)) > 0 else ""
 
 css = """
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -150,7 +191,7 @@ html { scroll-behavior: smooth; }
 body { font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }
 .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 /* Header */
-.site-header { background: var(--blue); color: var(--white); padding: 20px 0; text-align: center; }
+.site-header { background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }
 .header-inner { position: relative; min-height: 200px; }
 .logo-left { text-align: center; padding-top: 20px; }
 .logo-link { display: inline-block; }
@@ -176,10 +217,27 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
 .about h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .about-text p { margin-bottom: 15px; font-size: 1rem; color: #333; }
-.about-stats { display: flex; flex-direction: column; gap: 20px; }
+.about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--blue); color: var(--white); padding: 20px; border-radius: 8px; text-align: center; }
 .stat-number { display: block; font-size: 2rem; font-weight: bold; }
 .stat-label { font-size: 0.9rem; opacity: 0.9; }
+
+/* Metrics */
+.metrics { padding: 60px 0; }
+.metrics h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; }
+.metric-card {
+    background: linear-gradient(135deg, var(--blue), #004080);
+    color: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 51, 102, 0.3);
+    transition: transform 0.2s;
+}
+.metric-card:hover { transform: translateY(-5px); }
+.metric-value { display: block; font-size: 2rem; font-weight: bold; margin-bottom: 8px; }
+.metric-label { font-size: 0.85rem; opacity: 0.9; }
 /* Players */
 .players { padding: 50px 0; text-align: center; }
 .players h2 { margin-bottom: 30px; color: var(--blue); font-size: 2rem; }
@@ -229,6 +287,35 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
 .lightbox-close { position: absolute; top: 20px; right: 30px; color: #fff; font-size: 40px; font-weight: bold; cursor: pointer; z-index: 10001; }
 .lightbox-close:hover { color: #ffd700; }
 .lightbox-caption { display: none; color: #fff; text-align: center; padding: 15px 0; font-size: 1rem; }
+.toggle-btn {
+    background: var(--blue);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+}
+
+.toggle-btn:hover {
+    background: #002244;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 51, 102, 0.4);
+}
+
+.toggle-btn:active {
+    transform: translateY(0);
+}
+
+.toggle-wrapper {
+    text-align: center;
+    margin: 25px 0;
+    grid-column: 1 / -1;
+}
+
 /* Footer */
 .site-footer { background: var(--black); color: var(--white); text-align: center; padding: 30px 0; margin-top: 50px; }
 .footer-social-text { margin-bottom: 10px; font-size: 0.95rem; opacity: 0.8; }
@@ -258,7 +345,7 @@ html = f"""<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Juristas Porto Futebol Clube</title>
+    <title>Juristas Porto</title>
     <style>{css}</style>
 </head>
 <body>
@@ -266,9 +353,9 @@ html = f"""<!DOCTYPE html>
         <div class="container header-inner">
             <div class="logo-left">
                 <a href="#" class="logo-link">
-                    <img src="static/images/sem-titulo.png" alt="Juristas Porto Futebol Clube logo" class="logo">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
                 </a>
-                <h1 class="club-name">Juristas Porto Futebol Clube</h1>
+                <h1 class="club-name">Juristas Porto</h1>
                 <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
             </div>
             <div class="social">
@@ -289,6 +376,7 @@ html = f"""<!DOCTYPE html>
                 <a href="#equipa">Equipa</a>
                 <a href="#calendario">Calendário de Jogos</a>
                 <a href="#sobre">Sobre o Clube</a>
+                <a href="metricas.html">Métricas</a>
                 <a href="#galeria">Galeria</a>
                 <a href="contacto.html">Contacto</a>
             </div>
@@ -298,7 +386,7 @@ html = f"""<!DOCTYPE html>
     <main>
         <section class="background" id="inicio">
             <div class="container">
-                <h2>Bem-vindo ao Juristas Porto Futebol Clube</h2>
+                <h2>Bem-vindo ao Juristas Porto</h2>
             </div>
         </section>
 
@@ -307,14 +395,14 @@ html = f"""<!DOCTYPE html>
                 <h2>Sobre o Clube</h2>
                 <div class="about-grid">
                     <div class="about-text">
-                        <p>O Juristas Porto Futebol Clube foi fundado com o objetivo de unir a paixão pelo futebol com o rigor jurídico. Somos uma equipa composta maioritariamente por licenciados em Direito, que levam para o campo os valores da justiça, da disciplina e do fair play.</p>
+                        <p>O Juristas Porto foi fundado com o objetivo de unir a paixão pelo futebol com o rigor jurídico. Somos uma equipa composta maioritariamente por licenciados em Direito, que levam para o campo os valores da justiça, da disciplina e do fair play.</p>
                         <p>Com mais de 25 anos de história, vencemos dentro e fora de campo, sempre com o espírito de equipa e o compromisso com a excelência.</p>
                     </div>
                     <div class="about-stats">
-                        <div class="stat"><span class="stat-number">25+</span><span class="stat-label">anos de história</span></div>
-                        <div class="stat"><span class="stat-number">100%</span><span class="stat-label">licenciados em Direito</span></div>
-                        <div class="stat"><span class="stat-number">4</span><span class="stat-label">presenças em mundiais</span></div>
+                        {about_stats_first4}
+                        {about_stats_rest}
                     </div>
+                    <div class="toggle-wrapper">{about_toggle_btn}</div>
                 </div>
             </div>
         </section>
@@ -326,7 +414,7 @@ html = f"""<!DOCTYPE html>
                     {player_cards_first8}
                     {player_cards_rest}
                 </div>
-                {toggle_players_btn}
+                <div class="toggle-wrapper">{toggle_players_btn}</div>
             </div>
         </section>
 
@@ -342,14 +430,14 @@ html = f"""<!DOCTYPE html>
                         {match_cards_2026_first8}
                         {match_cards_2026_rest}
                     </div>
-                    {toggle_matches_2026_btn}
+                    <div class="toggle-wrapper">{toggle_matches_2026_btn}</div>
                 </div>
                 <div class="tab-content hidden" id="tab-2027">
                     <div class="match-list" id="match-grid-2027">
                         {match_cards_2027_first8}
                         {match_cards_2027_rest}
                     </div>
-                    {toggle_matches_2027_btn}
+                    <div class="toggle-wrapper">{toggle_matches_2027_btn}</div>
                 </div>
             </div>
         </section>
@@ -366,7 +454,7 @@ html = f"""<!DOCTYPE html>
                         {photo_items_first8}
                         {photo_items_rest}
                     </div>
-                    {toggle_photos_btn}
+                    <div class="toggle-wrapper">{toggle_photos_btn}</div>
                 </div>
                 <div class="gallery-content hidden" id="gallery-videos">
                     <div class="video-grid">
@@ -382,7 +470,7 @@ html = f"""<!DOCTYPE html>
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; Juristas Porto Futebol Clube. Todos os direitos reservados.</p>
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
             <p class="footer-social-text">Siga-nos:</p>
             <div class="footer-social">
                 <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener">Instagram</a>
@@ -459,6 +547,16 @@ html = f"""<!DOCTYPE html>
             }});
         }}
 
+        var btnStats = document.getElementById('toggle-stats');
+        var hiddenStats = document.querySelectorAll('#sobre .stat.hidden');
+        if (btnStats && hiddenStats.length) {{
+            btnStats.addEventListener('click', function () {{
+                var showing = !hiddenStats[0].classList.contains('hidden');
+                hiddenStats.forEach(function (card) {{ card.classList.toggle('hidden'); }});
+                btnStats.textContent = showing ? 'Ver mais' : 'Ver menos';
+            }});
+        }}
+
         var lightbox = document.getElementById('lightbox');
         var lightboxImg = document.getElementById('lightbox-img');
         var lightboxClose = document.getElementById('lightbox-close');
@@ -484,3 +582,332 @@ with open(out, "w", encoding="utf-8") as f:
     f.write(html)
 print(f"Wrote {out} ({len(html)} chars)")
 print(f"Players: {len(players)}, Matches 2026: {len(matches_2026)}, Matches 2027: {len(matches_2027)}, Gallery files: {len(gallery_files)}")
+
+# ---------- Generate metrics.html ----------
+import json
+pos_labels_json = json.dumps(pos_labels)
+pos_values_json = json.dumps(pos_values)
+colors = ["#003366", "#cc3300", "#00cc66", "#ffcc00", "#9900cc"]
+pos_colors = colors[:len(pos_labels)]
+
+players_table_rows = ""
+for p in players:
+    players_table_rows += f"<tr><td>{esc(p['name'])}</td><td>{esc(p['position'])}</td><td>{esc(p['joined'])}</td><td>{esc(p['nb'])}</td></tr>"
+
+metrics_html = f"""<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métricas - Juristas Porto</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+* {{ margin: 0; padding: 0; box-sizing: border-box; }}
+:root {{ --blue: #003366; --black: #0A0A0A; --white: #FFFFFF; --gray: #f5f5f5; }}
+body {{ font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }}
+.container {{ max-width: 1100px; margin: 0 auto; padding: 0 20px; }}
+.site-header {{ background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }}
+.header-inner {{ position: relative; min-height: 200px; }}
+.logo-left {{ text-align: center; padding-top: 20px; }}
+.logo-link {{ display: inline-block; }}
+.site-header .logo {{ width: 220px; height: auto; display: block; margin: 0 auto 15px; background: var(--blue); border-radius: 8px; }}
+.club-name {{ font-size: 1.8rem; margin-bottom: 6px; }}
+.tagline {{ font-size: 0.95rem; max-width: 700px; margin: 0 auto; opacity: 0.9; }}
+.social {{ display: flex; gap: 12px; align-items: center; position: absolute; top: 20px; right: 0; }}
+.social a img {{ width: 40px; height: 40px; display: block; border-radius: 6px; }}
+.topbar {{ background: var(--blue); }}
+.topbar-inner {{ padding: 0 20px; }}
+.nav-links {{ display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; width: 100%; list-style: none; }}
+.nav-links a {{ color: var(--white); text-decoration: none; font-weight: bold; font-size: 1.125rem; padding: 12px 0; display: block; }}
+.nav-links a:hover {{ color: #ffd700; }}
+.nav-links a.active {{ color: #ffd700; }}
+.metrics-page {{ padding: 60px 0; }}
+.metrics-page h2 {{ text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }}
+.chart-container {{ max-width: 500px; margin: 0 auto 40px; }}
+.metrics-table {{ width: 100%; border-collapse: collapse; margin-top: 20px; }}
+.metrics-table th, .metrics-table td {{ padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }}
+.metrics-table th {{ background: var(--blue); color: var(--white); cursor: pointer; user-select: none; }}
+.metrics-table th:hover {{ background: #002244; }}
+.sort-arrow {{ font-size: 0.7rem; margin-left: 4px; opacity: 0.7; }}
+/* Football Pitch */
+.pitch-container {{ max-width: 600px; margin: 0 auto; }}
+.pitch {{
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: linear-gradient(180deg, #2d8a4e 0%, #1e6b3a 100%);
+    border: 3px solid #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}}
+.pitch-line {{ position: absolute; left: 5%; right: 5%; height: 2px; background: rgba(255,255,255,0.6); }}
+.pitch-center-line {{ top: 50%; }}
+.pitch-circle {{ position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; }}
+.pitch-goal {{ position: absolute; left: 35%; right: 35%; height: 40px; border: 2px solid rgba(255,255,255,0.6); border-bottom: none; }}
+.pitch-goal-top {{ top: 0; border-top: none; border-bottom: 2px solid rgba(255,255,255,0.6); }}
+.pitch-goal-bottom {{ bottom: 0; border-bottom: none; }}
+.formation-layout {{ display: flex; gap: 30px; max-width: 900px; margin: 0 auto; align-items: flex-start; flex-wrap: wrap; justify-content: center; }}
+.pitch-container {{ flex: 1; min-width: 300px; max-width: 500px; }}
+.formation-selector {{ min-width: 150px; display: flex; flex-direction: column; gap: 8px; }}
+.formation-selector h4 {{ color: var(--blue); margin-bottom: 10px; text-align: center; }}
+.formation-btn {{ background: var(--blue); color: var(--white); border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; }}
+.formation-btn:hover {{ background: #002244; }}
+.formation-btn.active {{ background: #ffd700; color: var(--black); }}
+.pitch-slot {{
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: var(--blue);
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}}
+.pitch-slot:hover {{ transform: translate(-50%, -50%) scale(1.15); background: #ffd700; }}
+.pitch-slot.filled {{ background: var(--blue); color: var(--white); border-color: #fff; }}
+.pitch-slot.empty {{ background: rgba(255,255,255,0.7); border-style: dashed; }}
+.slot-label {{ font-size: 0.6rem; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }}
+/* Player selector dropdown */
+.player-selector {{
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 2px solid var(--blue);
+    border-radius: 8px;
+    padding: 15px;
+    z-index: 10000;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: none;
+    min-width: 200px;
+}}
+.player-selector h4 {{ color: var(--blue); margin-bottom: 10px; }}
+.player-selector button {{
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin: 4px 0;
+    background: var(--gray);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.9rem;
+}}
+.player-selector button:hover {{ background: var(--blue); color: var(--white); }}
+.player-selector .close-btn {{ background: #cc3300; color: #fff; margin-top: 10px; text-align: center; }}
+.pitch-zone {{
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    background: rgba(0, 51, 102, 0.85);
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+    z-index: 2;
+}}
+.pitch-zone:hover {{ background: rgba(0, 51, 102, 1); transform: translateX(-50%) scale(1.05); }}
+.pitch-zone.active {{ background: #ffd700; color: var(--black); }}
+.pitch-gk {{ top: 5%; }}
+.pitch-def {{ top: 25%; }}
+.pitch-mid {{ top: 50%; transform: translate(-50%, -50%); }}
+.pitch-fwd {{ top: 75%; transform: translate(-50%, -50%); }}
+.pitch-all {{ bottom: 5%; }}
+.metrics-table tr:hover {{ background: #f5f5f5; }}
+.site-footer {{ background: var(--black); color: var(--white); text-align: center; padding: 30px 0; margin-top: 50px; }}
+.footer-social-text {{ margin-bottom: 10px; font-size: 0.95rem; opacity: 0.8; }}
+.footer-social a {{ color: #ffd700; text-decoration: none; margin: 0 6px; }}
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="logo-left">
+                <a href="index.html" class="logo-link">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
+                </a>
+                <h1 class="club-name">Juristas Porto</h1>
+                <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
+            </div>
+            <div class="social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <img src="static/images/instagram-icon.png" alt="Instagram">
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener" aria-label="Facebook">
+                    <img src="static/images/facebook-icon.png" alt="Facebook">
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="nav-links">
+                <a href="index.html">Página Principal</a>
+                <a href="index.html#equipa">Equipa</a>
+                <a href="index.html#calendario">Calendário de Jogos</a>
+                <a href="index.html#sobre">Sobre o Clube</a>
+                <a href="metricas.html" class="active">Métricas</a>
+                <a href="index.html#galeria">Galeria</a>
+                <a href="contacto.html">Contacto</a>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <section class="metrics-page">
+            <div class="container">
+                <h2>Métricas do Plantel</h2>
+                <div class="chart-container">
+                    <canvas id="positionChart"></canvas>
+                </div>
+                <h3 style="text-align:center; color: var(--blue); margin-bottom: 20px;">Posições dos Jogadores</h3>
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Nome <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(1)">Posição <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(2)">Ano de Entrada <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(3)">Nº de Jogador <span class="sort-arrow">▲▼</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {players_table_rows}
+                    </tbody>
+                </table>
+
+                <h3 style="text-align:center; color: var(--blue); margin: 40px 0 20px;">Campo de Jogo - Selecione uma formação</h3>
+                <div class="formation-layout">
+                    <div class="pitch-container">
+                        <div class="pitch" id="pitch">
+                            <div class="pitch-line pitch-center-line"></div>
+                            <div class="pitch-circle"></div>
+                            <div class="pitch-goal pitch-goal-top"></div>
+                            <div class="pitch-goal pitch-goal-bottom"></div>
+                        </div>
+                    </div>
+                    <div class="formation-selector">
+                        <h4>Formações</h4>
+                        <button type="button" class="formation-btn active" data-formation="4-3-3" onclick="setFormation('4-3-3')">4-3-3</button>
+                        <button type="button" class="formation-btn" data-formation="4-4-2" onclick="setFormation('4-4-2')">4-4-2</button>
+                        <button type="button" class="formation-btn" data-formation="3-4-3" onclick="setFormation('3-4-3')">3-4-3</button>
+                        <button type="button" class="formation-btn" data-formation="4-3-2-1" onclick="setFormation('4-3-2-1')">4-3-2-1</button>
+                        <button type="button" class="formation-btn" data-formation="3-5-2" onclick="setFormation('3-5-2')">3-5-2</button>
+                        <button type="button" class="formation-btn" data-formation="4-2-3-1" onclick="setFormation('4-2-3-1')">4-2-3-1</button>
+                    </div>
+                </div>
+                <p id="pitch-filter-info" style="text-align:center; margin-top:15px; color:#666; font-size:0.95rem;">Clique numa posição no campo para filtrar a tabela acima. Ou selecione uma formação para ver as posições.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
+            <p class="footer-social-text">Siga-nos:</p>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener">Instagram</a>
+                <span>|</span>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener">Facebook</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const ctx = document.getElementById('positionChart').getContext('2d');
+        new Chart(ctx, {{
+            type: 'doughnut',
+            data: {{
+                labels: {pos_labels_json},
+                datasets: [{{
+                    data: {pos_values_json},
+                    backgroundColor: ['#003366', '#cc3300', '#00cc66', '#ffcc00'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }}]
+            }},
+            options: {{
+                responsive: true,
+                plugins: {{
+                    legend: {{
+                        position: 'bottom',
+                        labels: {{ font: {{ size: 14 }} }}
+                    }},
+                    title: {{
+                        display: true,
+                        text: 'Distribuição de Posições',
+                        font: {{ size: 18 }}
+                    }}
+                }}
+            }}
+        }});
+    </script>
+
+    <script>
+        var sortDir = {{}};
+        function sortTable(col) {{
+            var table = document.querySelector('.metrics-table');
+            var tbody = table.querySelector('tbody');
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+            var asc = !sortDir[col];
+            sortDir[col] = asc;
+            rows.sort(function (a, b) {{
+                var aVal = a.cells[col].textContent.trim();
+                var bVal = b.cells[col].textContent.trim();
+                if (col === 2 || col === 3) {{
+                    var aNum = parseInt(aVal) || 0;
+                    var bNum = parseInt(bVal) || 0;
+                    return asc ? aNum - bNum : bNum - aNum;
+                }}
+                return asc ? aVal.localeCompare(bVal, 'pt') : bVal.localeCompare(aVal, 'pt');
+            }});
+            rows.forEach(function (r) {{ tbody.appendChild(r); }});
+        }}
+
+        function filterPosition(pos) {{
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            var zones = document.querySelectorAll('.pitch-zone');
+            zones.forEach(function (z) {{ z.classList.remove('active'); }});
+            event.target.classList.add('active');
+            rows.forEach(function (row) {{
+                var cellPos = row.cells[1].textContent.trim();
+                if (pos === 'all' || cellPos === pos) {{
+                    row.style.display = '';
+                }} else {{
+                    row.style.display = 'none';
+                }}
+            }});
+            var info = document.getElementById('pitch-filter-info');
+            if (pos === 'all') {{
+                info.textContent = 'Mostrando todos os ' + rows.length + ' jogadores.';
+            }} else {{
+                var count = document.querySelectorAll('.metrics-table tbody tr:not([style*=\"display: none\"])').length;
+                info.textContent = 'Mostrando ' + count + ' ' + pos + '(s). Clique em "Todos" para ver todos.';
+            }}
+        }}
+    </script>
+</body>
+</html>"""
+
+metrics_out = os.path.join(BASE, "metricas.html")
+with open(metrics_out, "w", encoding="utf-8") as f:
+    f.write(metrics_html)
+print(f"Wrote {metrics_out} ({len(metrics_html)} chars)")
+print(f"Positions: {dict(position_counts)}")

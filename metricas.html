@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Métricas - Juristas Porto</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --blue: #003366; --black: #0A0A0A; --white: #FFFFFF; --gray: #f5f5f5; }
+body { font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.site-header { background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }
+.header-inner { position: relative; min-height: 200px; }
+.logo-left { text-align: center; padding-top: 20px; }
+.logo-link { display: inline-block; }
+.site-header .logo { width: 220px; height: auto; display: block; margin: 0 auto 15px; background: var(--blue); border-radius: 8px; }
+.club-name { font-size: 1.8rem; margin-bottom: 6px; }
+.tagline { font-size: 0.95rem; max-width: 700px; margin: 0 auto; opacity: 0.9; }
+.social { display: flex; gap: 12px; align-items: center; position: absolute; top: 20px; right: 0; }
+.social a img { width: 40px; height: 40px; display: block; border-radius: 6px; }
+.topbar { background: var(--blue); }
+.topbar-inner { padding: 0 20px; }
+.nav-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; width: 100%; list-style: none; }
+.nav-links a { color: var(--white); text-decoration: none; font-weight: bold; font-size: 1.125rem; padding: 12px 0; display: block; }
+.nav-links a:hover { color: #ffd700; }
+.nav-links a.active { color: #ffd700; }
+.metrics-page { padding: 60px 0; }
+.metrics-page h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
+.chart-container { max-width: 500px; margin: 0 auto 40px; }
+.chart-container-wide { max-width: 900px; margin: 0 auto 40px; }
+.metrics-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+.metrics-table th, .metrics-table td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+.metrics-table th { background: var(--blue); color: var(--white); cursor: pointer; user-select: none; }
+.metrics-table th:hover { background: #002244; }
+.sort-arrow { font-size: 0.7rem; margin-left: 4px; opacity: 0.7; }
+/* Football Pitch */
+.pitch-container { max-width: 600px; margin: 0 auto; }
+.pitch {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background: linear-gradient(180deg, #2d8a4e 0%, #1e6b3a 100%);
+    border: 3px solid #fff;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.pitch-line { position: absolute; left: 5%; right: 5%; height: 2px; background: rgba(255,255,255,0.6); }
+.pitch-center-line { top: 50%; }
+.pitch-circle { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 80px; height: 80px; border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; }
+.pitch-goal { position: absolute; left: 35%; right: 35%; height: 40px; border: 2px solid rgba(255,255,255,0.6); border-bottom: none; }
+.pitch-goal-top { top: 0; border-top: none; border-bottom: 2px solid rgba(255,255,255,0.6); }
+.pitch-goal-bottom { bottom: 0; border-bottom: none; }
+.formation-layout { display: flex; gap: 30px; max-width: 900px; margin: 0 auto; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+.pitch-container { flex: 1; min-width: 300px; max-width: 500px; }
+.formation-selector { min-width: 150px; display: flex; flex-direction: column; gap: 8px; }
+.formation-selector h4 { color: var(--blue); margin-bottom: 10px; text-align: center; }
+.formation-btn { background: var(--blue); color: var(--white); border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+.formation-btn:hover { background: #002244; }
+.formation-btn.active { background: #ffd700; color: var(--black); }
+.pitch-slot {
+    position: absolute;
+    width: 36px;
+    height: 36px;
+    background: rgba(255,255,255,0.9);
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-weight: bold;
+    color: var(--blue);
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    transition: all 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.pitch-slot:hover { transform: translate(-50%, -50%) scale(1.15); background: #ffd700; }
+.pitch-slot.filled { background: var(--blue); color: var(--white); border-color: #fff; }
+.pitch-slot.empty { background: rgba(255,255,255,0.7); border-style: dashed; }
+.slot-label { font-size: 0.6rem; position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); white-space: nowrap; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); }
+/* Player selector dropdown */
+.player-selector {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #fff;
+    border: 2px solid var(--blue);
+    border-radius: 8px;
+    padding: 15px;
+    z-index: 10000;
+    max-height: 300px;
+    overflow-y: auto;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    display: none;
+    min-width: 200px;
+}
+.player-selector h4 { color: var(--blue); margin-bottom: 10px; }
+.player-selector button {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin: 4px 0;
+    background: var(--gray);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.9rem;
+}
+.player-selector button:hover { background: var(--blue); color: var(--white); }
+.player-selector .close-btn { background: #cc3300; color: #fff; margin-top: 10px; text-align: center; }
+.pitch-zone {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 12px;
+    background: rgba(0, 51, 102, 0.85);
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    white-space: nowrap;
+    z-index: 2;
+}
+.pitch-zone:hover { background: rgba(0, 51, 102, 1); transform: translateX(-50%) scale(1.05); }
+.pitch-zone.active { background: #ffd700; color: var(--black); }
+.pitch-gk { top: 5%; }
+.pitch-def { top: 25%; }
+.pitch-mid { top: 50%; transform: translate(-50%, -50%); }
+.pitch-fwd { top: 75%; transform: translate(-50%, -50%); }
+.pitch-all { bottom: 5%; }
+.metrics-table tr:hover { background: #f5f5f5; }
+.metrics-table tr.metricas-hidden { display: none; }
+.toggle-btn {
+    background: var(--blue);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+}
+
+.toggle-btn:hover {
+    background: #002244;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 51, 102, 0.4);
+}
+
+.toggle-btn:active {
+    transform: translateY(0);
+}
+
+.site-footer { background: var(--black); color: var(--white); text-align: center; padding: 30px 0; margin-top: 50px; }
+.footer-social-text { margin-bottom: 10px; font-size: 0.95rem; opacity: 0.8; }
+.footer-social a { color: #ffd700; text-decoration: none; margin: 0 6px; }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <div class="logo-left">
+                <a href="index.html" class="logo-link">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
+                </a>
+                <h1 class="club-name">Juristas Porto</h1>
+                <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
+            </div>
+            <div class="social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener" aria-label="Instagram">
+                    <img src="static/images/instagram-icon.png" alt="Instagram">
+                </a>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener" aria-label="Facebook">
+                    <img src="static/images/facebook-icon.png" alt="Facebook">
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="nav-links">
+                <a href="index.html">Página Principal</a>
+                <a href="index.html#sobre">Sobre o Clube</a>
+                <a href="index.html#equipa">Equipa</a>
+                <a href="index.html#calendario">Calendário de Jogos</a>
+                <a href="metricas.html" class="active">Métricas</a>
+                <a href="tatica.html">Tática</a>
+                <a href="galeria.html">Galeria</a>
+                <a href="contacto.html">Contacto</a>
+            </div>
+        </div>
+    </div>
+
+    <main>
+        <section class="metrics-page">
+            <div class="container">
+                <h2>Métricas do Plantel</h2>
+                <div class="chart-container">
+                    <canvas id="positionChart"></canvas>
+                </div>
+                <h3 style="text-align:center; color: var(--blue); margin: 40px 0 20px;">Evolução do Plantel por Ano de Entrada</h3>
+                <div class="chart-container-wide">
+                    <canvas id="entryYearChart"></canvas>
+                </div>
+                <h3 style="text-align:center; color: var(--blue); margin-bottom: 20px;">Posições dos Jogadores</h3>
+                <table class="metrics-table">
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable(0)">Nome <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(1)">Posição <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(2)">Ano de Entrada <span class="sort-arrow">▲▼</span></th>
+                            <th onclick="sortTable(3)">Nº de Jogador <span class="sort-arrow">▲▼</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>António Quintas</td><td>Defesa</td><td>2012</td><td>92</td></tr><tr><td>Cândido Lopes</td><td>Defesa</td><td>2026</td><td>34</td></tr><tr><td>Carlos Moreira</td><td>Defesa</td><td>2021</td><td>31</td></tr><tr><td>Carlos Neves</td><td>Guarda-Redes</td><td>2020</td><td>99</td></tr><tr><td>Carlos Rocha</td><td>Médio</td><td>2013</td><td>13</td></tr><tr><td>David Ferreira</td><td>Defesa</td><td>2017</td><td>2</td></tr><tr><td>Diogo Costa</td><td>Defesa</td><td>2006</td><td>5</td></tr><tr><td>Diogo Gandra</td><td>Médio</td><td>2025</td><td>20</td></tr><tr><td>Diogo Mota</td><td>Defesa</td><td>2019</td><td>4</td></tr><tr><td>Diogo Pinheiro</td><td>Médio</td><td>2026</td><td>49</td></tr><tr><td>Duarte Valongueiro</td><td>Avançado</td><td>2026</td><td>88</td></tr><tr><td>Fábio Correia</td><td>Médio</td><td>2026</td><td>42</td></tr><tr><td>Fernando Dias</td><td>Médio</td><td>2018</td><td>45</td></tr><tr><td>Filipe Ferreira</td><td>Médio</td><td>2017</td><td>17</td></tr><tr><td>Francisco Dias</td><td>Avançado</td><td>2026</td><td>80</td></tr><tr><td>Gabriel Ferreira</td><td>Defesa</td><td>2026</td><td>98</td></tr><tr><td>Guilherme Figueiredo</td><td>Defesa</td><td>2023</td><td>35</td></tr><tr><td>João Martins Costa</td><td>Defesa</td><td>2017</td><td>23</td></tr><tr><td>João Pereira</td><td>Médio</td><td>2019</td><td>nd</td></tr><tr><td>José Xavier</td><td>Defesa</td><td>1991</td><td>7</td></tr><tr><td>Júlio Costinha</td><td>Avançado</td><td>2019</td><td>9</td></tr><tr><td>Luís Martins</td><td>Defesa</td><td>2018</td><td>28</td></tr><tr><td>Mário Ferreira</td><td>Médio</td><td>2019</td><td>11</td></tr><tr><td>Martim Gonçalves</td><td>Guarda-Redes</td><td>2026</td><td>90</td></tr><tr><td>Nuno Nata</td><td>Defesa</td><td>2001</td><td>8</td></tr><tr><td>Pedro Madureira</td><td>Avançado</td><td>2026</td><td>27</td></tr><tr><td>Pedro Mata</td><td>Avançado</td><td>2019</td><td>12</td></tr><tr><td>Rui Darlindo</td><td>Defesa</td><td>2017</td><td>22</td></tr><tr><td>Rui Fernandes</td><td>Avançado</td><td>2023</td><td>30</td></tr><tr><td>Rui Monteiro</td><td>Defesa</td><td>2026</td><td>86</td></tr><tr><td>Sérgio Cunha</td><td>Defesa</td><td>2017</td><td>6</td></tr><tr><td>Tiago Teixeira</td><td>Defesa</td><td>2017</td><td>10</td></tr><tr><td>Tomás Roll</td><td>Médio</td><td>2026</td><td>16</td></tr><tr><td>Tomás Silva</td><td>Defesa</td><td>2026</td><td>85</td></tr>
+                    </tbody>
+                </table>
+                <div style="text-align:center; margin-top:15px;">
+                    <button type="button" id="toggle-metricas-players" class="toggle-btn">Ver mais jogadores</button>
+                </div>
+
+                
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
+            <p class="footer-social-text">Siga-nos:</p>
+            <div class="footer-social">
+                <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener">Instagram</a>
+                <span>|</span>
+                <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener">Facebook</a>
+            </div>
+            <div style="margin-top:15px;">
+                <img src="logo_cn.jpg" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+                <img src="logo_ngb.png" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const ctx = document.getElementById('positionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ["Defesa", "Guarda-Redes", "M\u00e9dio", "Avan\u00e7ado"],
+                datasets: [{
+                    data: [17, 2, 9, 6],
+                    backgroundColor: ['#003366', '#cc3300', '#00cc66', '#ffcc00'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { font: { size: 14 } },
+                        onClick: function(e, legendItem, legend) {
+                            var pos = legendItem.text;
+                            filterTableByPosition(pos);
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: 'Distribuição de Posições',
+                        font: { size: 18 }
+                    }
+                },
+                onClick: function(evt, elements) {
+                    if (elements.length > 0) {
+                        var idx = elements[0].index;
+                        var pos = this.data.labels[idx];
+                        filterTableByPosition(pos);
+                    }
+                }
+            }
+        });
+    </script>
+    <script>
+        const ctx2 = document.getElementById('entryYearChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: ["1991","2001","2006","2012","2013","2017","2018","2019","2020","2021","2023","2025","2026"],
+                datasets: [{
+                    label: 'Jogadores',
+                    data: [1,1,1,1,1,6,2,5,1,1,2,1,11],
+                    borderColor: '#003366',
+                    backgroundColor: 'rgba(0,51,102,0.15)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#cc3300'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Jogadores por Ano de Entrada', font: { size: 16 } }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                },
+                onClick: function(evt, elements) {
+                    if (elements.length > 0) {
+                        var idx = elements[0].index;
+                        var year = this.data.labels[idx];
+                        filterTableByYear(year);
+                    }
+                }
+            }
+        });
+    </script>
+
+    <script>
+
+
+        function filterTableByPosition(pos) {
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            rows.forEach(function (row) {
+                row.classList.remove('metricas-hidden');
+                var cellPos = row.cells[1].textContent.trim();
+                if (cellPos === pos) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            var info = document.getElementById('pitch-filter-info');
+            if (info) {
+                info.textContent = 'Mostrando ' + pos + '(s). Clique num ponto do grafico para filtrar por ano.';
+            }
+        }
+        function filterTableByYear(year) {
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            rows.forEach(function (row) {
+                row.classList.remove('metricas-hidden');
+                var cellYear = row.cells[2].textContent.trim();
+                if (cellYear === year) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            var info = document.getElementById('pitch-filter-info');
+            if (info) {
+                info.textContent = 'Mostrando jogadores de ' + year + '. Clique no grafico para filtrar.';
+            }
+        }
+        var sortDir = {};
+        function sortTable(col) {
+            var table = document.querySelector('.metrics-table');
+            var tbody = table.querySelector('tbody');
+            var rows = Array.from(tbody.querySelectorAll('tr'));
+            var asc = !sortDir[col];
+            sortDir[col] = asc;
+            rows.sort(function (a, b) {
+                var aVal = a.cells[col].textContent.trim();
+                var bVal = b.cells[col].textContent.trim();
+                if (col === 2 || col === 3) {
+                    var aNum = parseInt(aVal) || 0;
+                    var bNum = parseInt(bVal) || 0;
+                    return asc ? aNum - bNum : bNum - aNum;
+                }
+                return asc ? aVal.localeCompare(bVal, 'pt') : bVal.localeCompare(aVal, 'pt');
+            });
+            rows.forEach(function (r) { tbody.appendChild(r); });
+        }
+
+        function filterPosition(pos) {
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            var zones = document.querySelectorAll('.pitch-zone');
+            zones.forEach(function (z) { z.classList.remove('active'); });
+            event.target.classList.add('active');
+            rows.forEach(function (row) {
+                var cellPos = row.cells[1].textContent.trim();
+                if (pos === 'all' || cellPos === pos) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            var info = document.getElementById('pitch-filter-info');
+            if (pos === 'all') {
+                info.textContent = 'Mostrando todos os ' + rows.length + ' jogadores.';
+            } else {
+                var count = document.querySelectorAll('.metrics-table tbody tr:not([style*="display: none"])').length;
+                info.textContent = 'Mostrando ' + count + ' ' + pos + '(s). Clique em "Todos" para ver todos.';
+            }
+        }
+    
+        // Limit metrics table to 10 players initially
+        (function() {
+            var rows = document.querySelectorAll('.metrics-table tbody tr');
+            var btn = document.getElementById('toggle-metricas-players');
+            if (rows.length > 10) {
+                for (var i = 10; i < rows.length; i++) {
+                    rows[i].classList.add('metricas-hidden');
+                }
+                if (btn) {
+                    btn.addEventListener('click', function() {
+                        var hidden = document.querySelectorAll('.metrics-table tbody tr.metricas-hidden');
+                        var showing = hidden.length === 0 || !hidden[0].classList.contains('metricas-hidden');
+                        // toggle
+                        var allHidden = document.querySelectorAll('.metrics-table tbody tr.metricas-hidden');
+                        if (allHidden.length > 0) {
+                            allHidden.forEach(function(r) { r.classList.remove('metricas-hidden'); });
+                            btn.textContent = 'Mostrar menos';
+                        } else {
+                            for (var i = 10; i < rows.length; i++) {
+                                rows[i].classList.add('metricas-hidden');
+                            }
+                            btn.textContent = 'Ver mais jogadores';
+                        }
+                    });
+                }
+            } else {
+                if (btn) btn.style.display = 'none';
+            }
+        })();
+</script>
+</body>
+</html>

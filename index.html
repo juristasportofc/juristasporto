@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Juristas Porto Futebol Clube</title>
+    <title>Juristas Porto</title>
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root { --blue: #003366; --black: #0A0A0A; --white: #FFFFFF; --gray: #f5f5f5; }
@@ -11,7 +11,7 @@ html { scroll-behavior: smooth; }
 body { font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }
 .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
 /* Header */
-.site-header { background: var(--blue); color: var(--white); padding: 20px 0; text-align: center; }
+.site-header { background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }
 .header-inner { position: relative; min-height: 200px; }
 .logo-left { text-align: center; padding-top: 20px; }
 .logo-link { display: inline-block; }
@@ -29,18 +29,35 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
 .nav-links a { color: var(--white); text-decoration: none; font-weight: bold; font-size: 1.125rem; padding: 12px 0; display: block; transition: color 0.2s; }
 .nav-links a:hover { color: #ffd700; }
 /* Background / Hero */
-.background { background: linear-gradient(rgba(10,10,10,0.75), rgba(10,10,10,0.75)), url("static/images/background.jpeg") center/cover no-repeat; color: var(--white); text-align: center; padding: 220px 0; }
-.background .container { transform: translateY(150px); }
+.background { background: linear-gradient(rgba(10,10,10,0.75), rgba(10,10,10,0.75)), url("static/images/background.jpeg") center 45%/cover no-repeat; color: var(--white); text-align: center; padding: 220px 0; }
+.background .container { transform: translateY(0); }
 .background h2 { font-size: 3.5rem; margin-bottom: 10px; }
 /* About */
 .about { padding: 60px 0; background: var(--gray); }
 .about h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
 .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .about-text p { margin-bottom: 15px; font-size: 1rem; color: #333; }
-.about-stats { display: flex; flex-direction: column; gap: 20px; }
+.about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat { background: var(--blue); color: var(--white); padding: 20px; border-radius: 8px; text-align: center; }
 .stat-number { display: block; font-size: 2rem; font-weight: bold; }
 .stat-label { font-size: 0.9rem; opacity: 0.9; }
+
+/* Metrics */
+.metrics { padding: 60px 0; }
+.metrics h2 { text-align: center; margin-bottom: 40px; color: var(--blue); font-size: 2rem; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 20px; }
+.metric-card {
+    background: linear-gradient(135deg, var(--blue), #004080);
+    color: var(--white);
+    padding: 25px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 51, 102, 0.3);
+    transition: transform 0.2s;
+}
+.metric-card:hover { transform: translateY(-5px); }
+.metric-value { display: block; font-size: 2rem; font-weight: bold; margin-bottom: 8px; }
+.metric-label { font-size: 0.85rem; opacity: 0.9; }
 /* Players */
 .players { padding: 50px 0; text-align: center; }
 .players h2 { margin-bottom: 30px; color: var(--blue); font-size: 2rem; }
@@ -116,6 +133,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
 .toggle-wrapper {
     text-align: center;
     margin: 25px 0;
+    grid-column: 1 / -1;
 }
 
 /* Footer */
@@ -147,9 +165,9 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <div class="container header-inner">
             <div class="logo-left">
                 <a href="#" class="logo-link">
-                    <img src="static/images/sem-titulo.png" alt="Juristas Porto Futebol Clube logo" class="logo">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
                 </a>
-                <h1 class="club-name">Juristas Porto Futebol Clube</h1>
+                <h1 class="club-name">Juristas Porto</h1>
                 <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
             </div>
             <div class="social">
@@ -167,10 +185,12 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <div class="container topbar-inner">
             <div class="nav-links">
                 <a href="#">Página Principal</a>
+                <a href="#sobre">Sobre o Clube</a>
                 <a href="#equipa">Equipa</a>
                 <a href="#calendario">Calendário de Jogos</a>
-                <a href="#sobre">Sobre o Clube</a>
-                <a href="#galeria">Galeria</a>
+                <a href="metricas.html">Métricas</a>
+                <a href="tatica.html">Tática</a>
+                <a href="galeria.html">Galeria</a>
                 <a href="contacto.html">Contacto</a>
             </div>
         </div>
@@ -179,7 +199,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
     <main>
         <section class="background" id="inicio">
             <div class="container">
-                <h2>Bem-vindo ao Juristas Porto Futebol Clube</h2>
+                <h2>Bem-vindo ao Juristas Porto</h2>
             </div>
         </section>
 
@@ -188,14 +208,19 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
                 <h2>Sobre o Clube</h2>
                 <div class="about-grid">
                     <div class="about-text">
-                        <p>O Juristas Porto Futebol Clube foi fundado com o objetivo de unir a paixão pelo futebol com o rigor jurídico. Somos uma equipa composta maioritariamente por licenciados em Direito, que levam para o campo os valores da justiça, da disciplina e do fair play.</p>
+                        <p>O Juristas Porto foi fundado com o objetivo de unir a paixão pelo futebol com o rigor jurídico. Somos uma equipa composta maioritariamente por licenciados em Direito, que levam para o campo os valores da justiça, da disciplina e do fair play.</p>
                         <p>Com mais de 25 anos de história, vencemos dentro e fora de campo, sempre com o espírito de equipa e o compromisso com a excelência.</p>
                     </div>
                     <div class="about-stats">
                         <div class="stat"><span class="stat-number">25+</span><span class="stat-label">anos de história</span></div>
-                        <div class="stat"><span class="stat-number">100%</span><span class="stat-label">licenciados em Direito</span></div>
-                        <div class="stat"><span class="stat-number">4</span><span class="stat-label">presenças em mundiais</span></div>
+<div class="stat"><span class="stat-number">4</span><span class="stat-label">presenças em eventos internacionais</span></div>
+<div class="stat"><span class="stat-number">34</span><span class="stat-label">Jogadores no plantel</span></div>
+<div class="stat"><span class="stat-number">27</span><span class="stat-label">Jogos na temporada</span></div>
+                        <div class="stat hidden"><span class="stat-number">14</span><span class="stat-label">Jogos em casa</span></div>
+<div class="stat hidden"><span class="stat-number">13</span><span class="stat-label">Jogos fora</span></div>
+<div class="stat hidden"><span class="stat-number">11</span><span class="stat-label">Novos jogadores em 2026</span></div>
                     </div>
+                    <div class="toggle-wrapper"><button type='button' id='toggle-stats' class='toggle-btn' style='margin:15px auto 0;display:block;'>Ver mais informação</button></div>
                 </div>
             </div>
         </section>
@@ -214,7 +239,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">Cândido Lopes</span>
         <span class="joined">Entrada: 2026</span>
         
-    </div><div class="player-card" style="">
+    </div><div class="player-card" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/carlos-moreira.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 31</span>
         <span class="name">Carlos Moreira</span>
         <span class="joined">Entrada: 2021</span>
@@ -229,7 +254,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">Carlos Rocha</span>
         <span class="joined">Entrada: 2013</span>
         
-    </div><div class="player-card" style="">
+    </div><div class="player-card" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/david-ferreira.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 2</span>
         <span class="name">David Ferreira</span>
         <span class="joined">Entrada: 2017</span>
@@ -239,7 +264,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">Diogo Costa</span>
         <span class="joined">Entrada: 2006</span>
         
-    </div><div class="player-card" style="">
+    </div><div class="player-card" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/diogo-gandra.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 20</span>
         <span class="name">Diogo Gandra</span>
         <span class="joined">Entrada: 2025</span>
@@ -275,7 +300,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">Filipe Ferreira</span>
         <span class="joined">Entrada: 2017</span>
         
-    </div><div class="player-card hidden" style="">
+    </div><div class="player-card hidden" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/francisco-dias.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 80</span>
         <span class="name">Francisco Dias</span>
         <span class="joined">Entrada: 2026</span>
@@ -300,7 +325,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">João Pereira</span>
         <span class="joined">Entrada: 2019</span>
         <span class='number-white'>Branco: 26</span>
-    </div><div class="player-card hidden" style="">
+    </div><div class="player-card hidden" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/josé-xavier.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 7</span>
         <span class="name">José Xavier</span>
         <span class="joined">Entrada: 1991</span>
@@ -325,7 +350,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">Martim Gonçalves</span>
         <span class="joined">Entrada: 2026</span>
         
-    </div><div class="player-card hidden" style="">
+    </div><div class="player-card hidden" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/nuno-nata.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 8</span>
         <span class="name">Nuno Nata</span>
         <span class="joined">Entrada: 2001</span>
@@ -365,7 +390,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <span class="name">Tiago Teixeira</span>
         <span class="joined">Entrada: 2017</span>
         
-    </div><div class="player-card hidden" style="">
+    </div><div class="player-card hidden" style="background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url('fotos-equipa/tomás-roll.PNG'); background-size: cover; background-position: center;">
         <span class="number">Nº 16</span>
         <span class="name">Tomás Roll</span>
         <span class="joined">Entrada: 2026</span>
@@ -486,41 +511,23 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
             </div>
         </section>
 
-        <section class="galeria" id="galeria">
-            <div class="container">
-                <h2>Galeria</h2>
-                <div class="gallery-tabs">
-                    <button type="button" class="gallery-tab active" data-gallery="fotos">Fotos</button>
-                    <button type="button" class="gallery-tab" data-gallery="videos">Vídeos</button>
-                </div>
-                <div class="gallery-content active" id="gallery-fotos">
-                    <div class="photo-grid" id="photo-grid-fotos">
-                        <div class="photo-item"><img src="galeria/0e1cd493-58bd-4e82-94f7-adf4ca61bc32.jpg" alt="0e1cd493-58bd-4e82-94f7-adf4ca61bc32.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">0e1cd493-58bd-4e82-94f7-adf4ca61bc32.jpg</p></div><div class="photo-item"><img src="galeria/1114c09e-f28c-4bbb-9053-4b40c236c686.jpg" alt="1114c09e-f28c-4bbb-9053-4b40c236c686.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">1114c09e-f28c-4bbb-9053-4b40c236c686.jpg</p></div><div class="photo-item"><img src="galeria/1e230133-b048-4d99-a3ee-a8361755433d.jpg" alt="1e230133-b048-4d99-a3ee-a8361755433d.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">1e230133-b048-4d99-a3ee-a8361755433d.jpg</p></div><div class="photo-item"><img src="galeria/2647d488-823c-4659-83d9-01ba36c76ba6.jpg" alt="2647d488-823c-4659-83d9-01ba36c76ba6.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">2647d488-823c-4659-83d9-01ba36c76ba6.jpg</p></div><div class="photo-item"><img src="galeria/32885e7a-91fd-4c25-ab97-341c04fcea97.jpg" alt="32885e7a-91fd-4c25-ab97-341c04fcea97.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">32885e7a-91fd-4c25-ab97-341c04fcea97.jpg</p></div><div class="photo-item"><img src="galeria/9466538d-e6e7-4507-9b3f-21ac7b63da9f.jpg" alt="9466538d-e6e7-4507-9b3f-21ac7b63da9f.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">9466538d-e6e7-4507-9b3f-21ac7b63da9f.jpg</p></div><div class="photo-item"><img src="galeria/ba4ea000-3e9c-4546-84c9-e3d323b4fb98.jpg" alt="ba4ea000-3e9c-4546-84c9-e3d323b4fb98.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">ba4ea000-3e9c-4546-84c9-e3d323b4fb98.jpg</p></div><div class="photo-item"><img src="galeria/d51170b0-7d89-4ccf-ba9b-7162e5d2fbac.jpg" alt="d51170b0-7d89-4ccf-ba9b-7162e5d2fbac.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">d51170b0-7d89-4ccf-ba9b-7162e5d2fbac.jpg</p></div>
-                        <div class="photo-item hidden"><img src="galeria/fef52265-1b35-44bf-879b-b2f5895538bf.jpg" alt="fef52265-1b35-44bf-879b-b2f5895538bf.jpg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">fef52265-1b35-44bf-879b-b2f5895538bf.jpg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-11.36.50-(1).jpeg" alt="whatsapp-image-2026-12-22-at-11.36.50-(1).jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-11.36.50-(1).jpeg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-11.38.46.jpeg" alt="whatsapp-image-2026-12-22-at-11.38.46.jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-11.38.46.jpeg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-15.02.09-(1).jpeg" alt="whatsapp-image-2026-12-22-at-15.02.09-(1).jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-15.02.09-(1).jpeg</p></div><div class="photo-item hidden"><img src="galeria/whatsapp-image-2026-12-22-at-15.02.09.jpeg" alt="whatsapp-image-2026-12-22-at-15.02.09.jpeg" class="gallery-img" onclick="openLightbox(this)"><p class="photo-caption">whatsapp-image-2026-12-22-at-15.02.09.jpeg</p></div>
-                    </div>
-                    <div class="toggle-wrapper"><button type='button' id='toggle-photos' class='toggle-btn'>Ver mais fotos</button></div>
-                </div>
-                <div class="gallery-content hidden" id="gallery-videos">
-                    <div class="video-grid">
-                        <div class="video-item"><p class="video-placeholder">🎥 Vídeo da equipa em breve</p></div>
-                        <div class="video-item"><p class="video-placeholder">🎥 Momentos de jogo em breve</p></div>
-                        <div class="video-item"><p class="video-placeholder">🎥 Treinos em breve</p></div>
-                    </div>
-                    <p class="video-note">Subscreva o nosso canal para acompanhar os vídeos da equipa.</p>
-                </div>
-            </div>
-        </section>
+        
     </main>
 
     <footer class="site-footer">
         <div class="container">
-            <p>&copy; Juristas Porto Futebol Clube. Todos os direitos reservados.</p>
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
             <p class="footer-social-text">Siga-nos:</p>
             <div class="footer-social">
                 <a href="https://www.instagram.com/juristasporto/" target="_blank" rel="noopener">Instagram</a>
                 <span>|</span>
                 <a href="https://www.facebook.com/profile.php?id=100063702412139" target="_blank" rel="noopener">Facebook</a>
             </div>
+            <div style="margin-top:15px;">
+                <img src="logo_cn.jpg" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+                <img src="logo_ngb.png" alt="Patrocinador" style="max-height:50px; opacity:0.8; margin:0 10px;">
+            </div>
+
         </div>
     </footer>
 
@@ -588,6 +595,16 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
                 var showing = !hiddenPhotos[0].classList.contains('hidden');
                 hiddenPhotos.forEach(function (card) { card.classList.toggle('hidden'); });
                 btnPhotos.textContent = showing ? 'Ver mais fotos' : 'Ver menos fotos';
+            });
+        }
+
+        var btnStats = document.getElementById('toggle-stats');
+        var hiddenStats = document.querySelectorAll('#sobre .stat.hidden');
+        if (btnStats && hiddenStats.length) {
+            btnStats.addEventListener('click', function () {
+                var showing = !hiddenStats[0].classList.contains('hidden');
+                hiddenStats.forEach(function (card) { card.classList.toggle('hidden'); });
+                btnStats.textContent = showing ? 'Ver mais' : 'Ver menos';
             });
         }
 

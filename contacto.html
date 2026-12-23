@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contacto - Juristas Porto Futebol Clube</title>
+    <title>Contacto - Juristas Porto</title>
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 :root { --blue: #003366; --black: #0A0A0A; --white: #FFFFFF; }
 body { font-family: Arial, Helvetica, sans-serif; background: var(--white); color: var(--black); line-height: 1.6; }
 .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
-.site-header { background: var(--blue); color: var(--white); padding: 20px 0; text-align: center; }
+.site-header { background: linear-gradient(135deg, var(--blue) 0%, #001a33 100%); color: var(--white); padding: 20px 0; text-align: center; }
 .header-inner { position: relative; min-height: 200px; }
 .logo-left { text-align: center; padding-top: 20px; }
 .logo-link { display: inline-block; }
@@ -20,7 +20,7 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
 .social a img { width: 40px; height: 40px; display: block; border-radius: 6px; }
 .topbar { background: var(--blue); }
 .topbar-inner { padding: 0 20px; }
-.nav-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 20px; width: 100%; list-style: none; }
+.nav-links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 30px; width: 100%; list-style: none; }
 .nav-links a { color: var(--white); text-decoration: none; font-weight: bold; font-size: 1.125rem; padding: 12px 0; display: block; }
 .nav-links a:hover { color: #ffd700; }
 .nav-links a.active { color: #ffd700; }
@@ -39,9 +39,9 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <div class="container header-inner">
             <div class="logo-left">
                 <a href="index.html" class="logo-link">
-                    <img src="static/images/sem-titulo.png" alt="Juristas Porto Futebol Clube logo" class="logo">
+                    <img src="static/images/sem-titulo.png" alt="Juristas Porto logo" class="logo">
                 </a>
-                <h1 class="club-name">Juristas Porto Futebol Clube</h1>
+                <h1 class="club-name">Juristas Porto</h1>
                 <p class="tagline">Equipa desportiva constituída por licenciados em Direito. A vencer há mais de 25 anos.</p>
             </div>
             <div class="social">
@@ -59,10 +59,12 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
         <div class="container topbar-inner">
             <div class="nav-links">
                 <a href="index.html">Página Principal</a>
+                <a href="index.html#sobre">Sobre o Clube</a>
                 <a href="index.html#equipa">Equipa</a>
                 <a href="index.html#calendario">Calendário de Jogos</a>
-                <a href="index.html#sobre">Sobre o Clube</a>
-                <a href="index.html#galeria">Galeria</a>
+                <a href="metricas.html">Métricas</a>
+                <a href="tatica.html">Tática</a>
+                <a href="galeria.html">Galeria</a>
                 <a href="contacto.html" class="active">Contacto</a>
             </div>
         </div>
@@ -83,8 +85,11 @@ body { font-family: Arial, Helvetica, sans-serif; background: var(--white); colo
     </main>
 
     <footer class="site-footer">
+        <div style="margin-bottom:15px;">
+            <img src="logo_ngb.png" alt="Patrocinador" style="max-height:50px; opacity:0.8;"> <img src="logo_cn.jpg" alt="Patrocinador" style="max-height:50px; opacity:0.8;">
+        </div>
         <div class="container">
-            <p>&copy; Juristas Porto Futebol Clube. Todos os direitos reservados.</p>
+            <p>&copy; Juristas Porto. Todos os direitos reservados.</p>
         </div>
     </footer>
 </body>
